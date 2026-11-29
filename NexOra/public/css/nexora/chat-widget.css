@@ -154,7 +154,7 @@ color: white;
 }
 
 /* Messages */
-.nx-chat-messages {
+.nx-chat-widget .nx-chat-messages {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -202,7 +202,7 @@ color: white;
 }
 
 /* Suggested prompts */
-.nx-chat-suggestions {
+.nx-chat-widget .nx-chat-suggestions {
     display: flex;
     gap: 6px;
     overflow-x: auto;
@@ -210,7 +210,7 @@ color: white;
     background: var(--color-surface);
 }
 
-.nx-chat-suggestions button {
+.nx-chat-widget .nx-chat-suggestions button {
     padding: 7px 10px;
     border: 1px solid var(--color-border);
     border-radius: 999px;

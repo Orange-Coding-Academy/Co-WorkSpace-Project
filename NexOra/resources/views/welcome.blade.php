@@ -106,11 +106,11 @@
     ];
 
     $nxPersonas = [
-        ['The freelancer', 'A quiet desk, steady Wi-Fi and a good reason to leave the house.', 'workspace-abdali-lounge.jpg', 'Freelancer working alone at a desk beside a softly lit window'],
-        ['The startup team', 'A table that fits everyone, and a wall to think out loud on.', 'workspace-meeting-02.jpg', 'Small team gathered around laptops at a wooden table'],
+        ['The freelancer', 'A quiet desk, steady Wi-Fi and a good reason to leave the house.', 'workspace-abdali-lounge.jpg', 'Quiet private office with a desk beside a large window'],
+        ['The startup team', 'A table that fits everyone, and a wall to think out loud on.', 'workspace-meeting-02.jpg', 'Team office with a shared wooden table and shelving'],
         ['The student', 'Long hours without distraction, among people who are also getting things done.', 'workspace-open-office-03.jpg', 'People studying along a long timber table with plants'],
-        ['The creative', 'Room to spread out, sketch, rearrange and start again.', 'room-collaboration.jpg', 'Collaborative room with a shared table and relaxed seating'],
-        ['The team meeting', 'A proper room for a conversation that matters.', 'room-boardroom.jpg', 'Bright meeting room with a round table and shelving wall'],
+        ['The creative', 'Room to spread out, sketch, rearrange and start again.', 'room-executive-office.jpg', 'Workshop room with a long table and a wall covered in sketches'],
+        ['The team meeting', 'A proper room for a conversation that matters.', 'room-boardroom.jpg', 'Bright meeting room with a round table and green chairs'],
     ];
 @endphp
 <!DOCTYPE html>
@@ -143,6 +143,7 @@
         })(document.documentElement);
     </script>
     <link rel="stylesheet" href="{{ asset('css/pages/nexora-cinematic.css') }}?v=1">
+    @include('partials.nx-dialog')
 </head>
 
 <body>
@@ -484,7 +485,7 @@
 
                 <div class="nx-phil__stage">
                     <div class="nx-phil__big" data-speed=".05"><div class="nx-mask"><img src="{{ $img('workspace-lounge-01.jpg') }}" alt="Bright coworking lounge with warm timber details and city views" loading="lazy" decoding="async" width="1600" height="1067"></div></div>
-                    <div class="nx-phil__small" data-speed=".14"><div class="nx-mask"><img src="{{ $img('workspace-shmeisani-office.jpg') }}" alt="Two people shaking hands across a desk in soft window light" loading="lazy" decoding="async" width="900" height="600"></div></div>
+                    <div class="nx-phil__small" data-speed=".14"><div class="nx-mask"><img src="{{ $img('workspace-shmeisani-office.jpg') }}" alt="Boardroom with a long timber table and a display screen" loading="lazy" decoding="async" width="900" height="600"></div></div>
                     <dl class="nx-pillars">
                         <div><dt>Creativity</dt><dd>Light, material and quiet that make it easier to start.</dd></div>
                         <div><dt>Productivity</dt><dd>Everything you need within reach, nothing you do not.</dd></div>
@@ -505,10 +506,10 @@
                 <div class="nx-spgrid">
                     @foreach ([
                         ['Private Offices', 'A door that closes and a desk that stays yours.', 'workspace-abdali-lounge.jpg', 'Private office corner with a timber desk and mesh chair', 'a'],
-                        ['Dedicated Desks', 'Your own desk in a room full of people who get things done.', 'workspace-shmeisani-office.jpg', 'Desk with a laptop and coffee cups in soft window light', 'b'],
+                        ['Dedicated Desks', 'Your own desk in a room full of people who get things done.', 'room-training-hall.jpg', 'Rows of desks with ergonomic chairs and city views', 'b'],
                         ['Hot Desks', 'Bring a laptop. Sit anywhere the day takes you.', 'workspace-open-office-03.jpg', 'Sunlit shared workspace with long wooden tables and plants', 'c'],
-                        ['Meeting Rooms', 'For pitches, workshops and conversations that deserve a proper table.', 'room-boardroom.jpg', 'Meeting room with a round table and dark shelving wall', 'd'],
-                        ['Creative Collaboration Areas', 'Room to sketch, rearrange and think out loud together.', 'room-collaboration.jpg', 'Collaborative room with a shared table and relaxed seating', 'e'],
+                        ['Meeting Rooms', 'For pitches, workshops and conversations that deserve a proper table.', 'room-boardroom.jpg', 'Meeting room with a round table and green chairs', 'd'],
+                        ['Creative Collaboration Areas', 'Room to sketch, rearrange and think out loud together.', 'room-executive-office.jpg', 'Workshop room with a long table, whiteboard and sketches on the wall', 'e'],
                     ] as [$t, $d, $f, $alt, $k])
                         <a class="nx-sp nx-sp--{{ $k }}" href="{{ $nxExplore }}">
                             <span class="nx-sp__img nx-mask"><img src="{{ $img($f) }}" alt="{{ $alt }}" loading="lazy" decoding="async"></span>

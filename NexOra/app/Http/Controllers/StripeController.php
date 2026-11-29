@@ -26,6 +26,17 @@ public function checkoutBooking(Request $request)
         'booking_id' => ['required', 'integer', 'exists:bookings,id'],
     ]);
 
+    // Unpaid bookings past their 1-hour window become "expired" and can't be paid.
+    Booking::expireUnpaid(Auth::id());
+
+    $ownBooking = Booking::where('user_id', Auth::id())->findOrFail($data['booking_id']);
+
+    if ($ownBooking->status === 'expired') {
+        return redirect()
+            ->route('member.bookings.show', $ownBooking->id)
+            ->with('error', 'This booking expired because it was not paid within 1 hour. Please book again.');
+    }
+
     // Only allow the owner to pay for their booking.
     $booking = Booking::where('user_id', Auth::id())
         ->where('status', 'pending')
@@ -36,7 +47,13 @@ public function checkoutBooking(Request $request)
     // Recheck availability, excluding this booking itself.
     $overlap = Booking::where('room_id', $booking->room_id)
         ->where('id', '!=', $booking->id)
-        ->whereIn('status', ['pending', 'confirmed'])
+        ->where(function ($query) {
+            $query->where('status', 'confirmed')
+                ->orWhere(function ($q) {
+                    $q->where('status', 'pending')
+                        ->where('payment_expires_at', '>', now());
+                });
+        })
         ->where('start_date_time', '<', $booking->end_date_time)
         ->where('end_date_time', '>', $booking->start_date_time)
         ->exists();
@@ -93,6 +110,19 @@ public function checkoutBooking(Request $request)
 
             $plan = MembershipPlan::where('is_active', true)
                 ->findOrFail($data['plan_id']);
+
+            // Do not sell the same plan twice while it is still running
+            $alreadyActive = Membership::where('user_id', Auth::id())
+                ->where('plan_id', $plan->id)
+                ->where('status', 'active')
+                ->whereDate('end_date', '>=', now()->toDateString())
+                ->exists();
+
+            if ($alreadyActive) {
+                return redirect()
+                    ->route('member.memberships.index')
+                    ->with('error', 'You already have an active "' . $plan->plan_name . '" membership.');
+            }
 
             Log::info('MEMBERSHIP PLAN LOADED', [
                 'plan_id' => $plan->id,

@@ -1,0 +1,88 @@
+/* =========================================================
+   NexOra — layout / white-space fixes for member pages
+   ========================================================= */
+
+/* Page content always reaches the bottom of the window
+   (no grey band under short pages) */
+body.nx-member-body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body.nx-member-body > .nx-member-main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+body.nx-member-body .nx-member-main > .nx-page-content {
+    flex: 1 0 auto;
+    padding-top: 28px;
+    padding-bottom: 56px;
+}
+
+/* Current-plan button on the memberships page */
+.mm-btn.mm-btn-current,
+.mm-btn.mm-btn-current:hover {
+    background: color-mix(in srgb, var(--color-success, #176B48) 12%, transparent);
+    color: var(--color-success, #176B48);
+    border-color: transparent;
+    box-shadow: none;
+    cursor: default;
+    transform: none;
+}
+
+/* =========================================================
+   Dashboard (admin / manager) — remove the horizontal scroll
+   and the empty strip on the right: padding was added on top
+   of a 100% width.
+   ========================================================= */
+#nxDashboard .nx-dashboard__content {
+    min-width: 0;
+}
+
+#nxDashboard .nx-dashboard__main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+body.nx-shell-body {
+    overflow-x: hidden;
+}
+
+/* =========================================================
+   Manager AI — "Try asking" buttons
+   (Analyze Bookings / Peak Booking Days / Marketing Ideas)
+   Keep a clear gap under the message box so the buttons no
+   longer jump into it and lose their top border on hover/click.
+   ========================================================= */
+.nx-manager-ai .nx-chat-card .nx-chat-suggestions {
+    display: block;
+    overflow: visible;
+    margin-top: 6px;
+    padding: 14px 18px 18px;
+    border-top: 1px solid var(--color-border, #e7e7e7);
+}
+
+.nx-manager-ai .nx-chat-card .nx-suggestions-heading {
+    margin-bottom: 10px;
+}
+
+.nx-manager-ai .nx-chat-card .nx-suggestion-list {
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.nx-manager-ai .nx-chat-card .nx-suggestion,
+.nx-manager-ai .nx-chat-card .nx-suggestion:hover,
+.nx-manager-ai .nx-chat-card .nx-suggestion:active {
+    transform: none;
+}
+
+/* Memberships page — space between stacked membership cards */
+.mm-section > .mm-membership-card + .mm-membership-card {
+    margin-top: 16px;
+}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Membership;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -48,6 +49,9 @@ class BookingController extends Controller
             return redirect()->route('login');
         }
 
+        // Release slots held by unpaid bookings whose payment window passed
+        Booking::expireUnpaid();
+
         // Check availability
         $hasConflict = Booking::where('room_id', $room->id)
             ->where('start_date_time', '<', $end)
@@ -65,6 +69,32 @@ class BookingController extends Controller
             return back()->withErrors([
                 'booking' => 'This time is no longer available. Please choose another time.',
             ]);
+        }
+
+        // Active membership for this room's workspace that covers the whole booking
+        $membership = Membership::coveringRoom(Auth::id(), $room, $start, $end);
+
+        if ($membership) {
+            // Included in the membership: confirm right away, nothing to pay
+            $booking = Booking::create([
+                'user_id' => Auth::id(),
+                'room_id' => $room->id,
+                'membership_id' => $membership->id,
+                'start_date_time' => $start,
+                'end_date_time' => $end,
+                'total_price' => 0,
+                'status' => 'confirmed',
+                'payment_expires_at' => null,
+            ]);
+
+            return redirect()
+                ->route('member.bookings.show', $booking->id)
+                ->with(
+                    'success',
+                    'Your booking is confirmed. It is included in your "'
+                        . ($membership->plan?->plan_name ?? 'membership')
+                        . '" membership, so no payment is needed.'
+                );
         }
 
         // Calculate booking total
@@ -86,7 +116,7 @@ class BookingController extends Controller
             ->route('member.bookings.checkout', $booking->id)
             ->with(
                 'success',
-                'Your booking request is pending. It will be confirmed once payment is completed.'
+                'Your booking request is pending. It will be confirmed once payment is completed within 1 hour.'
             );
     }
 }

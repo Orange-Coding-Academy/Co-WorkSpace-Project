@@ -55,6 +55,27 @@
                 </div>
             </div>
 
+            @if (session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger">{{ session('error') }}</div>
+            @endif
+
+            @if ($booking->status === 'expired')
+                <div class="alert alert-secondary">
+                    This booking expired because it was not paid within 1 hour of booking.
+                    <a href="{{ route('rooms.details', $room->id) }}" class="alert-link">Book this room again</a>.
+                </div>
+            @elseif ($booking->status === 'pending' && $booking->payment_expires_at)
+                <div class="alert alert-warning">
+                    Please complete the payment before
+                    <strong>{{ $booking->payment_expires_at->format('d M Y, h:i A') }}</strong>,
+                    otherwise the booking will expire.
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul class="mb-0">
@@ -220,7 +241,17 @@
 
                             <p class="nx-bd-subtitle">Payment Information</p>
 
-                            @if ($payment)
+                            @if ($booking->membership_id)
+                                <div class="nx-bd-line">
+                                    <span>Paid with</span>
+                                    <span class="badge bg-success">Membership</span>
+                                </div>
+                                <p class="nx-bd-empty">
+                                    This booking is included in your
+                                    <strong>{{ $booking->membership?->plan?->plan_name ?? 'membership' }}</strong>
+                                    plan &mdash; no payment is required.
+                                </p>
+                            @elseif ($payment)
                                 <div class="nx-bd-line">
                                     <span>Payment ID</span>
                                     <strong>#{{ $payment->id }}</strong>

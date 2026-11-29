@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="{{ asset('css/nexora/dashboard.css') }}?v=20261125-ui2">
     <link rel="stylesheet" href="{{ asset('css/nexora/utilities.css') }}">
     <link rel="stylesheet" href="{{ asset('css/nexora/responsive.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/nexora/chat-widget.css') }}?v=20261125-ui2">
+    <link rel="stylesheet" href="{{ asset('css/nexora/chat-widget.css') }}?v={{ @filemtime(public_path('css/nexora/chat-widget.css')) }}">
 
     @stack('styles')
 
@@ -37,6 +37,8 @@
     @stack('page-overrides')
     <link rel="stylesheet" href="{{ asset('css/nexora/role-polish.css') }}?v=20261125-ui6">
     <link rel="stylesheet" href="{{ asset('css/pages/member-chatbot.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/nexora/layout-fixes.css') }}?v={{ @filemtime(public_path('css/nexora/layout-fixes.css')) }}">
+    @include('partials.nx-dialog')
 </head>
 
 <body class="nx-shell-body">

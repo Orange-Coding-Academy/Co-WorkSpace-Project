@@ -1332,3 +1332,47 @@ body.nx-room-page {
 .nx-room__stats {
     border-bottom-color: var(--nx-accent);
 }
+/* Membership coverage note (booking card) */
+.nx-room__membership-note {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--color-success, #1f7a4d) 30%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--color-success, #1f7a4d) 10%, transparent);
+    color: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.nx-room__membership-note strong {
+    color: var(--color-success, #1f7a4d);
+    font-size: 13px;
+}
+
+/* Layout fix: the photo now fills the full height of the booking card
+   (no empty gap above / below the image on desktop). */
+@media (min-width: 851px) {
+    .nx-room__hero {
+        align-items: stretch;
+    }
+
+    .nx-room__visual {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .nx-room__gallery {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: clamp(420px, 43vw, 570px);
+    }
+}
+
+/* Softer overlay: keep the text readable without turning the photo green */
+.nx-room__image-shade {
+    background:
+        linear-gradient(0deg, rgba(10, 20, 15, .78) 0%, rgba(10, 20, 15, .35) 38%, transparent 65%),
+        linear-gradient(90deg, rgba(10, 20, 15, .35) 0%, transparent 55%);
+}

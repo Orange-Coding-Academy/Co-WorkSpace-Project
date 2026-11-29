@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Guest;
 
 use App\Http\Controllers\Controller;
+use App\Models\Membership;
 use App\Models\Room;
+use Illuminate\Support\Facades\Auth;
 
 class RoomDetailsController extends Controller
 {
@@ -23,6 +25,11 @@ class RoomDetailsController extends Controller
         })
         ->findOrFail($room->id);
 
-        return view('public.room-details', compact('room'));
+        // Members with an active membership for this workspace book without paying
+        $activeMembership = Auth::check()
+            ? Membership::activeForRoom(Auth::id(), $room)
+            : null;
+
+        return view('public.room-details', compact('room', 'activeMembership'));
     }
 }

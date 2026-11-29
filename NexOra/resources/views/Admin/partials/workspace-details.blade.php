@@ -29,13 +29,13 @@
 
             {{-- Workspace cover image --}}
             @php
-                $coverImage = $workspace->images->first();
+                $coverImage = $workspace->images->sortBy([['is_primary', 'desc'], ['sort_order', 'asc']])->first();
             @endphp
 
             @if ($coverImage)
                 <img
                     class="cover"
-                    src="{{ asset(ltrim($coverImage->image_path, '/')) }}"
+                    src="{{ $coverImage->url }}"
                     alt="{{ $coverImage->alt_text ?? $workspace->name }}"
                     onerror="this.style.display='none';"
                 >
@@ -122,18 +122,10 @@
                             </span>
 
                             {{-- Room images --}}
-                            @foreach ($room->images as $image)
-
-                                @php
-    $roomImagePath = ltrim($image->image_path, '/');
-
-    if (str_starts_with($roomImagePath, 'storage/')) {
-        $roomImagePath = substr($roomImagePath, strlen('storage/'));
-    }
-@endphp
+                            @foreach ($room->images->sortBy([['is_primary', 'desc'], ['sort_order', 'asc']]) as $image)
 
                                <img
-    src="{{ asset('storage/' . $roomImagePath) }}"
+    src="{{ $image->url }}"
     alt="{{ $image->alt_text ?: $room->name }}"
     loading="lazy"
     onerror="this.style.display='none';"

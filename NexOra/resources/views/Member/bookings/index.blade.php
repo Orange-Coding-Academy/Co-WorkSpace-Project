@@ -15,7 +15,16 @@
     <link rel="stylesheet" href="{{ asset('css/pages/member-bookings-index.css') }}">
        <link rel="stylesheet" href="{{ asset('css/pages/admin-payments.css') }}?v={{ @filemtime(public_path('css/pages/admin-payments.css')) }}">
     <link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">غ
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .nx-tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:rgba(0,0,0,.06);font-size:.72rem;font-weight:700;line-height:1}
+        .nav-link.active .nx-tab-count{background:rgba(255,255,255,.25);color:#fff}
+        .nx-badge-expired{background:#6b7280;color:#fff}
+        .nx-pay-deadline{margin-top:4px;font-size:.72rem;color:#8a8f98}
+        .nx-pay-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:600}
+        .nx-pay-tag--membership{background:color-mix(in srgb,var(--color-success,#176B48) 10%,transparent);color:var(--color-success,#176B48)}
+        .nx-pay-tag--expired{background:rgba(107,114,128,.12);color:#4b5563}
+    </style>
 @endpush
 
 @section('content')
@@ -47,12 +56,16 @@
             'upcoming' => 'Upcoming',
             'pending' => 'Pending',
             'completed' => 'Completed',
+            'expired' => 'Expired',
             'cancelled' => 'Cancelled',
         ] as $key => $label)
                     <li class="nav-item">
                         <a class="nav-link {{ request('tab', 'all') === $key ? 'active' : '' }}"
                             href="{{ route('member.bookings.index', ['tab' => $key]) }}">
                             {{ $label }}
+                            @if (isset($tabCounts[$key]))
+                                <span class="nx-tab-count">{{ $tabCounts[$key] }}</span>
+                            @endif
                         </a>
                     </li>
                 @endforeach
@@ -132,21 +145,40 @@
                                         </td>
 
                                         <td>
-                                            {{ ucfirst($booking->payment?->status ?? 'Unpaid') }}
+                                            @if ($booking->membership_id)
+                                                <span class="nx-pay-tag nx-pay-tag--membership">
+                                                    <i class="bi bi-patch-check"></i> Membership
+                                                </span>
+                                            @elseif ($booking->status === 'expired')
+                                                <span class="nx-pay-tag nx-pay-tag--expired">Not paid</span>
+                                            @else
+                                                {{ ucfirst($booking->payment?->status ?? 'Unpaid') }}
+                                            @endif
                                         </td>
 
                                         <td>
-                                            <span
-                                                class="badge
-                                    {{ $booking->status === 'confirmed'
-                                        ? 'bg-success'
-                                        : ($booking->status === 'pending'
-                                            ? 'bg-warning text-dark'
-                                            : ($booking->status === 'cancelled'
-                                                ? 'bg-danger'
-                                                : 'bg-secondary')) }}">
+                                            @php
+                                                $statusClass = match ($booking->status) {
+                                                    'confirmed', 'completed' => 'bg-success',
+                                                    'pending' => 'bg-warning text-dark',
+                                                    'cancelled' => 'bg-danger',
+                                                    'expired' => 'nx-badge-expired',
+                                                    default => 'bg-secondary',
+                                                };
+                                            @endphp
+                                            <span class="badge {{ $statusClass }}">
                                                 {{ ucfirst($booking->status) }}
                                             </span>
+
+                                            @if ($booking->status === 'pending' && $booking->payment_expires_at)
+                                                <small class="nx-pay-deadline d-block">
+                                                    Pay before {{ $booking->payment_expires_at->format('h:i A') }}
+                                                </small>
+                                            @elseif ($booking->status === 'expired')
+                                                <small class="nx-pay-deadline d-block">
+                                                    Not paid within 1 hour
+                                                </small>
+                                            @endif
                                         </td>
 
                                       <td>
@@ -161,12 +193,15 @@
         </a>
 
         {{-- Cancel --}}
-        @if ($booking->status === 'pending' &&
+        @if (($booking->status === 'pending' || ($booking->status === 'confirmed' && $booking->membership_id)) &&
             \Carbon\Carbon::parse($booking->start_date_time)->isFuture())
 
             <form method="POST"
                   action="{{ route('member.bookings.cancel', $booking->id) }}"
-                  onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+                  data-confirm="Are you sure you want to cancel this booking?"
+                  data-confirm-title="Cancel booking"
+                  data-confirm-ok="Yes, cancel it"
+                  data-confirm-variant="danger">
 
                 @csrf
                 @method('PATCH')

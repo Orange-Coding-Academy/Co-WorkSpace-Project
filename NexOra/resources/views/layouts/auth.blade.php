@@ -17,6 +17,7 @@
     {{-- Auth pages only: this file is NOT loaded by layouts/app.blade.php --}}
 <link href="{{ asset('css/design-system.css') }}?v=20261125-green3" rel="stylesheet">
 <link href="{{ asset('css/nexora/auth.css') }}?v=20261124-ui" rel="stylesheet">
+    @include('partials.nx-dialog')
 </head>
 <body class="nx-page-content">
     <div id="app" class="nx-auth">

@@ -1307,3 +1307,9 @@ a.bk-pager-link:hover {
         border-radius: 8px;
     }
 }
+/* Booking covered by a membership (no payment needed) */
+.nx-bookings-page .bk-badge.membership {
+    background: color-mix(in srgb, var(--color-primary, #27865B) 12%, transparent);
+    color: var(--color-success, #176B48);
+    border-color: transparent;
+}

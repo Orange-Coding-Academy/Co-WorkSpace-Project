@@ -43,13 +43,15 @@
 
     {{-- Needed by the chat widget only (the dashboard css files are intentionally NOT loaded). --}}
     <link rel="stylesheet" href="{{ asset('css/nexora/design-tokens.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/nexora/chat-widget.css') }}?v=20261125-ui2">
+    <link rel="stylesheet" href="{{ asset('css/nexora/chat-widget.css') }}?v={{ @filemtime(public_path('css/nexora/chat-widget.css')) }}">
 
     <link rel="stylesheet" href="{{ asset('css/pages/design-refactor-shared-11.css') }}?v=20261125-chevron3">
 
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/design-system.css') }}?v=20261125-green3">
     <link rel="stylesheet" href="{{ asset('css/nexora/role-polish.css') }}?v=20261125-ui7">
+    <link rel="stylesheet" href="{{ asset('css/nexora/layout-fixes.css') }}?v={{ @filemtime(public_path('css/nexora/layout-fixes.css')) }}">
+    @include('partials.nx-dialog')
 </head>
 
 <body class="nx-member-body">
@@ -72,6 +74,16 @@
                                 href="{{ route('explore') }}">Explore</a></li>
                     @endif
 
+                    @guest
+                        @if (Route::has('login'))
+                            <li><a class="nx-nav__link" href="{{ route('login') }}">Log in</a></li>
+                        @endif
+                        @if (Route::has('register'))
+                            <li><a class="nx-nav__link" href="{{ route('register') }}">Create account</a></li>
+                        @endif
+                    @endguest
+
+                    @auth
                     @foreach ($nxMemberMain as [$nxName, $nxLabel, $nxPatterns])
                         @if (Route::has($nxName))
                             <li><a class="nx-nav__link {{ request()->routeIs(...$nxPatterns) ? 'is-active' : '' }}"
@@ -108,6 +120,7 @@
                             </div>
                         </details>
                     </li>
+                    @endauth
                 </ul>
             </nav>
 
@@ -123,6 +136,7 @@
                     <a href="{{ route('explore') }}">Explore <span aria-hidden="true">&rarr;</span></a>
                 @endif
 
+                @auth
                 @foreach (array_merge($nxMemberMain, $nxMemberMore) as [$nxName, $nxLabel, $nxPatterns])
                     @if (Route::has($nxName))
                         <a href="{{ route($nxName) }}"
@@ -137,6 +151,14 @@
                         <button type="submit">Log out</button>
                     </form>
                 @endif
+                @else
+                    @if (Route::has('login'))
+                        <a href="{{ route('login') }}">Log in <span aria-hidden="true">&rarr;</span></a>
+                    @endif
+                    @if (Route::has('register'))
+                        <a href="{{ route('register') }}">Create account <span aria-hidden="true">&rarr;</span></a>
+                    @endif
+                @endauth
             </div>
         </nav>
     </header>
@@ -179,8 +201,11 @@
     </script>
 
     @stack('scripts')
-
-    @include('Member.partials.chat-widget')
+    @if (auth()->check() && auth()->user()->role === 'member')
+        @unless (View::hasSection('hideChatbot'))
+            @include('Member.partials.chat-widget')
+        @endunless
+    @endif
 </body>
 
 </html>
