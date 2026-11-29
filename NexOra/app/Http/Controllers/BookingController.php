@@ -26,6 +26,9 @@ class BookingController extends Controller
         //$managerId = 2;
        $managerId = auth()->id();
 
+        // Unpaid bookings past their 1-hour window show as expired
+        Booking::expireUnpaid();
+
         $status = $request->input('status');
         $paymentStatus = $request->input('payment_status');
         $workspaceId = $request->input('workspace_id');

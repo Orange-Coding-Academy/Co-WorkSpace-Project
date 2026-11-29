@@ -83,9 +83,9 @@
 
             @if ($workspace->images->isNotEmpty())
             <div class="ws-gallery">
-                @foreach ($workspace->images as $image)
+                @foreach ($workspace->images->sortBy([['is_primary', 'desc'], ['sort_order', 'asc']]) as $image)
                 <img
-    src="{{ asset($image->image_path) }}"
+    src="{{ $image->url }}"
     alt="{{ $image->alt_text ?: $workspace->name . ' photo ' . $loop->iteration }}"
 >
                 @endforeach
@@ -118,7 +118,7 @@
                     <div class="room-gallery-track">
                         @foreach ($room->images->sortBy([['is_primary', 'desc'], ['sort_order', 'asc']]) as $image)
                      <img class="room-gallery-image {{ $loop->first ? 'active' : '' }}"
-    src="{{ asset('storage/' . $image->image_path) }}"
+    src="{{ $image->url }}"
     alt="{{ $image->alt_text ?: $room->name }}"
     data-image-id="{{ $image->id }}"
     data-primary="{{ $image->is_primary ? '1' : '0' }}"

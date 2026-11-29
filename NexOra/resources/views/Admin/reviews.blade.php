@@ -312,7 +312,7 @@
 
                                 <form method="POST"
                                       action="{{ route('admin.reviews.destroy', $review->id) }}"
-                                      onsubmit="return confirm('Are you sure you want to delete this review?')">
+                                      data-confirm="Are you sure you want to delete this review? This cannot be undone." data-confirm-title="Delete review" data-confirm-ok="Delete" data-confirm-variant="danger">
 
                                     @csrf
                                     @method('DELETE')

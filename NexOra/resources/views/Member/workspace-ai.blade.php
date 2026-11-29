@@ -109,35 +109,14 @@
 
                     <div class="equipment-grid">
 
-                        <label class="equipment-option">
-                            <input type="checkbox" name="equipment[]" value="Projector">
-                            <span>Projector</span>
-                        </label>
-
-                        <label class="equipment-option">
-                            <input type="checkbox" name="equipment[]" value="Whiteboard">
-                            <span>Whiteboard</span>
-                        </label>
-
-                        <label class="equipment-option">
-                            <input type="checkbox" name="equipment[]" value="WiFi">
-                            <span>High-speed WiFi</span>
-                        </label>
-
-                        <label class="equipment-option">
-                            <input type="checkbox" name="equipment[]" value="Screen">
-                            <span>Presentation Screen</span>
-                        </label>
-
-                        <label class="equipment-option">
-                            <input type="checkbox" name="equipment[]" value="TV">
-                            <span>Smart TV</span>
-                        </label>
-
-                        <label class="equipment-option">
-                            <input type="checkbox" name="equipment[]" value="Video Conference">
-                            <span>Video Conference</span>
-                        </label>
+                        @forelse ($facilities ?? [] as $facility)
+                            <label class="equipment-option">
+                                <input type="checkbox" name="equipment[]" value="{{ $facility }}">
+                                <span>{{ $facility }}</span>
+                            </label>
+                        @empty
+                            <p class="equipment-help">No room facilities are available yet.</p>
+                        @endforelse
 
                     </div>
 

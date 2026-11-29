@@ -157,7 +157,7 @@ $selectedWorkspace = is_string($workspaceId)
                                         @elseif ($workspace->approval_status === 'pending')
                                         <form method="POST"
                                             action="{{Route('admin.destroy',$workspace)}}"
-                                            onsubmit="return confirm('Disable this workspace?')">
+                                            data-confirm="Members will no longer be able to find or book this workspace." data-confirm-title="Disable this workspace?" data-confirm-ok="Disable" data-confirm-variant="danger">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="workspace-action workspace-action--disable">Disable</button>
@@ -165,7 +165,7 @@ $selectedWorkspace = is_string($workspaceId)
                                         @elseif ($workspace->approval_status === 'approved')
                                         <form method="POST"
                                             action="{{Route('admin.destroy',$workspace)}}"
-                                            onsubmit="return confirm('Disable this workspace?')">
+                                            data-confirm="Members will no longer be able to find or book this workspace." data-confirm-title="Disable this workspace?" data-confirm-ok="Disable" data-confirm-variant="danger">
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" class="workspace-action workspace-action--disable">Disable</button>

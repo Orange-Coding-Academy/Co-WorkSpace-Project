@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
+use App\Models\Room;
 use App\Services\AI\WorkspaceAIService;
 use Illuminate\Http\Request;
 
@@ -20,7 +21,22 @@ class WorkspaceAIController extends Controller
      */
     public function index()
     {
-        return view('member.workspace-ai');
+        // The equipment options are the real facility names used by the rooms,
+        // so what the member picks always matches the room data.
+        $facilities = Room::query()
+            ->where('is_active', true)
+            ->whereHas('workspace', fn ($q) => $q
+                ->where('is_active', true)
+                ->where('approval_status', 'approved'))
+            ->pluck('facilities')
+            ->flatten()
+            ->filter(fn ($item) => is_string($item) && trim($item) !== '')
+            ->map(fn ($item) => trim($item))
+            ->unique(fn ($item) => mb_strtolower($item))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
+        return view('member.workspace-ai', compact('facilities'));
     }
 
     /**

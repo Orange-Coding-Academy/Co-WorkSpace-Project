@@ -44,6 +44,18 @@
                 </div>
             </div>
 
+            @if (session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+
+            @if ($booking->payment_expires_at)
+                <div class="alert alert-warning">
+                    Complete the payment before
+                    <strong>{{ $booking->payment_expires_at->format('d M Y, h:i A') }}</strong>,
+                    otherwise this booking will expire.
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul class="mb-0">

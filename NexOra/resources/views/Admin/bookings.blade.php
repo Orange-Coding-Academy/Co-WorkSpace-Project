@@ -162,9 +162,11 @@
                                     ->whereNotNull('paid_at')
                                     ->sum('amount');
 
-                                $paymentStatus = $paidAmount >= $booking->total_price
-                                    ? 'Paid'
-                                    : ($paidAmount > 0 ? 'Partially Paid' : 'Unpaid');
+                                $paymentStatus = $booking->membership_id
+                                    ? 'Membership'
+                                    : ($paidAmount >= $booking->total_price
+                                        ? 'Paid'
+                                        : ($paidAmount > 0 ? 'Partially Paid' : 'Unpaid'));
 
                                 $bookingStatus = strtolower($booking->status);
 
@@ -176,7 +178,7 @@
                                 };
 
                                 $paymentClass = match($paymentStatus) {
-                                    'Paid' => 'paid',
+                                    'Paid', 'Membership' => 'paid',
                                     'Partially Paid' => 'partial',
                                     default => 'unpaid',
                                 };

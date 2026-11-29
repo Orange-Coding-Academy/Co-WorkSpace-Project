@@ -108,10 +108,10 @@
                         {{ mb_strtoupper(mb_substr($workspace->name, 0, 1)) }}
                     </span>
 
-                    @foreach ($workspace->images->take(1) as $image)
+                    @foreach ($workspace->images->sortBy([['is_primary', 'desc'], ['sort_order', 'asc']])->take(1) as $image)
 
                         <img
-                            src="{{ asset($image->image_path) }}"
+                            src="{{ $image->url }}"
                             alt="{{ $image->alt_text ?: $workspace->name . ' photo ' . $loop->iteration }}"
                         >
 

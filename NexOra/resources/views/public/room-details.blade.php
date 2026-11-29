@@ -14,11 +14,12 @@
     <link rel="stylesheet" href="{{ asset('css/pages/room-details.css') }}?v=20261125-ui1">
     <link rel="stylesheet" href="{{ asset('css/design-system.css') }}?v=20261125-green3">
     <link rel="stylesheet" href="{{ asset('css/nexora/role-polish.css') }}?v=20261125-ui6">
-    <script src="{{ asset('js/pages/room-details.js') }}" defer></script>
+    <script src="{{ asset('js/pages/room-details.js') }}?v={{ @filemtime(public_path('js/pages/room-details.js')) }}" defer></script>
+    @include('partials.nx-dialog')
 </head>
 <body class="nx-room-page">
 
-<main class="nx-room" data-room-id="{{ $room->id }}">
+<main class="nx-room" data-room-id="{{ $room->id }}" data-availability-url="{{ route('rooms.availability', $room->id) }}">
     <div class="nx-room__container">
 
         <nav class="nx-room__nav">
@@ -48,7 +49,7 @@
 
                     @forelse($room->images as $index => $image)
                         <img
-                            src="{{asset('storage/' . $image->image_path) }}"
+                            src="{{ $image->url }}"
                             class="nx-room__gallery-image {{ $index === 0 ? 'is-active' : '' }}"
                             alt="{{ $image->alt_text ?? $room->name }}"
                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
@@ -109,7 +110,7 @@
                                 aria-label="Show image {{ $index + 1 }}"
                                 aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
                             >
-                                <img src="{{ asset('storage/' . $image->image_path) }}" alt="" loading="lazy">
+                                <img src="{{ $image->url }}" alt="" loading="lazy">
                             </button>
                         @endforeach
                     </div>
@@ -131,6 +132,19 @@
                 </div>
 
                 <div class="nx-room__booking-rule"></div>
+
+                @isset($activeMembership)
+                    @if ($activeMembership)
+                        <div class="nx-room__membership-note">
+                            <strong>✓ Included in your membership</strong>
+                            <span>
+                                Your <em>{{ $activeMembership->plan?->plan_name ?? 'membership' }}</em> plan covers this room
+                                until {{ $activeMembership->end_date?->format('d M Y') }}.
+                                Bookings within this period are confirmed without payment.
+                            </span>
+                        </div>
+                    @endif
+                @endisset
 
                 <form method="POST" action="{{ route('rooms.book', $room->id) }}" id="bookingForm">
                     @csrf
@@ -188,7 +202,7 @@
                     <input type="hidden" name="start_date_time" id="startDateTime">
 
                     <button type="submit" class="nx-room__book-button">
-                        <span>Continue to booking</span>
+                        <span>{{ !empty($activeMembership) ? 'Book with membership' : 'Continue to booking' }}</span>
                         <span class="nx-room__button-arrow">↗</span>
                     </button>
 
@@ -197,8 +211,8 @@
                     </p>
                 </form>
 
-                @if($errors->has('booking'))
-                    <p class="nx-room__server-error">{{ $errors->first('booking') }}</p>
+                @if($errors->any())
+                    <p class="nx-room__server-error">{{ $errors->first() }}</p>
                 @endif
             </aside>
         </section>

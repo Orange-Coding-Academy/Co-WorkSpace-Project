@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/pages/layouts-app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/design-system.css') }}?v=20261125-green3">
+    @include('partials.nx-dialog')
 </head>
 <body class="bg-light">
 <div class="container py-5 text-center" style="max-width: 500px;">

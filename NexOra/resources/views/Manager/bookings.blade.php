@@ -12,7 +12,7 @@
 @endpush
 
 @push('page-overrides')
-<link rel="stylesheet" href="{{ asset('css/pages/manager-bookings.css') }}?v=20261125-ui3">
+<link rel="stylesheet" href="{{ asset('css/pages/manager-bookings.css') }}?v={{ @filemtime(public_path('css/pages/manager-bookings.css')) }}">
 @endpush
 
 @section('content')
@@ -193,6 +193,9 @@
                                 $paymentStatus = $booking->payments
                                     ->sortByDesc('id')
                                     ->first()?->status ?? 'pending';
+                // Membership bookings need no payment; unpaid expired bookings were never paid
+                if ($booking->membership_id) { $paymentStatus = 'membership'; }
+                elseif ($booking->status === 'expired' && $paymentStatus === 'pending') { $paymentStatus = 'expired'; }
                             @endphp
 
                             <tr>
@@ -404,6 +407,9 @@
                 $latestPaymentStatus = $booking->payments
                     ->sortByDesc('id')
                     ->first()?->status ?? 'pending';
+                // Membership bookings need no payment; unpaid expired bookings were never paid
+                if ($booking->membership_id) { $latestPaymentStatus = 'membership'; }
+                elseif ($booking->status === 'expired' && $latestPaymentStatus === 'pending') { $latestPaymentStatus = 'expired'; }
             @endphp
 
             {{-- Booking Details --}}

@@ -9,6 +9,14 @@
 @endpush
 
 @section('content')
+@php
+    // Plans the member already has an active (not ended) membership for
+    $activePlanIds = $memberships
+        ->filter(fn ($m) => $m->status === 'active' && $m->end_date && $m->end_date->gte(today()))
+        ->pluck('plan_id')
+        ->map(fn ($id) => (int) $id)
+        ->all();
+@endphp
 <div class="nx-page-content">
     <div class="container">
 
@@ -105,7 +113,7 @@
                         <div class="mm-card-action">
                             <form action="{{ route('member.memberships.cancel', $membership->id) }}"
                                   method="POST"
-                                  onsubmit="return confirm('Are you sure you want to cancel this membership?')">
+                                  data-confirm="Are you sure you want to cancel this membership? Bookings that are not yet started will need payment again." data-confirm-title="Cancel membership" data-confirm-ok="Yes, cancel it" data-confirm-variant="danger">
                                 @csrf
                                 @method('PATCH')
 
@@ -181,15 +189,21 @@
                                 </div>
                             </div>
 
-                            <form action="{{ route('member.stripe.checkout.membership') }}"
-                                  method="POST">
-                                @csrf
-                                <input type="hidden" name="plan_id" value="{{ $plan->id }}">
-
-                                <button type="submit" class="mm-btn">
-                                    Choose This Plan <span>→</span>
+                            @if (in_array($plan->id, $activePlanIds, true))
+                                <button type="button" class="mm-btn mm-btn-current" disabled>
+                                    ✓ Your current plan
                                 </button>
-                            </form>
+                            @else
+                                <form action="{{ route('member.stripe.checkout.membership') }}"
+                                      method="POST">
+                                    @csrf
+                                    <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+
+                                    <button type="submit" class="mm-btn">
+                                        Choose This Plan <span>→</span>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     @endforeach
                 </div>

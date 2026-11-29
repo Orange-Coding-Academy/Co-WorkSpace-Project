@@ -138,8 +138,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // Clear conversation
     clearButton.addEventListener('click', async function () {
 
-        const confirmed = confirm(
-            'Are you sure you want to clear this conversation?'
+        const confirmed = await window.NxDialog.confirm(
+            'Are you sure you want to clear this conversation?',
+            { title: 'Clear conversation', okText: 'Clear', variant: 'danger' }
         );
 
         if (!confirmed) {
@@ -177,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         } catch (error) {
 
-            alert(error.message);
+            window.NxDialog.alert(error.message, { title: 'Something went wrong', variant: 'danger' });
 
         } finally {
 

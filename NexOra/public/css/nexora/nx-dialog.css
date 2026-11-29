@@ -1,0 +1,212 @@
+/* =========================================================
+   NexOra — popup dialogs (replaces the browser's alert / confirm)
+   ========================================================= */
+.nx-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(18, 18, 18, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.nx-dialog-backdrop.is-open {
+    opacity: 1;
+}
+
+.nx-dialog {
+    width: min(420px, 100%);
+    padding: 28px 26px 22px;
+    border-radius: 20px;
+    background: var(--color-surface, #ffffff);
+    color: var(--color-text, #171717);
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.45);
+    font-family: "Manrope", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-align: center;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.2s ease;
+}
+
+.nx-dialog-backdrop.is-open .nx-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.nx-dialog__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+    background: color-mix(in srgb, var(--color-primary, #27865B) 12%, transparent);
+    color: var(--color-primary, #27865B);
+}
+
+.nx-dialog--danger .nx-dialog__icon {
+    background: color-mix(in srgb, var(--color-danger, #c0392b) 12%, transparent);
+    color: var(--color-danger, #c0392b);
+}
+
+.nx-dialog--warning .nx-dialog__icon {
+    background: color-mix(in srgb, var(--color-accent, #D9A441) 18%, transparent);
+    color: #a5741b;
+}
+
+.nx-dialog__title {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: inherit;
+}
+
+.nx-dialog__message {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-muted, #5f6368);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.nx-dialog__actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.nx-dialog__btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.nx-dialog__btn:active {
+    transform: translateY(1px);
+}
+
+.nx-dialog__btn:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primary, #27865B) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.nx-dialog__btn--ok {
+    background: var(--color-primary, #27865B);
+    color: #fff;
+}
+
+.nx-dialog__btn--ok:hover {
+    background: var(--color-primary-hover, #1f6f4b);
+}
+
+.nx-dialog--danger .nx-dialog__btn--ok {
+    background: var(--color-danger, #c0392b);
+}
+
+.nx-dialog--danger .nx-dialog__btn--ok:hover {
+    background: color-mix(in srgb, var(--color-danger, #c0392b) 85%, #000);
+}
+
+.nx-dialog__btn--cancel {
+    background: transparent;
+    border-color: var(--color-border, #e3e3e3);
+    color: var(--color-text, #171717);
+}
+
+.nx-dialog__btn--cancel:hover {
+    background: color-mix(in srgb, var(--color-border, #e3e3e3) 45%, transparent);
+}
+
+/* Toasts */
+.nx-toast-stack {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100001;
+    display: grid;
+    gap: 10px;
+    width: min(360px, calc(100vw - 40px));
+    pointer-events: none;
+}
+
+[dir="rtl"] .nx-toast-stack {
+    right: auto;
+    left: 20px;
+}
+
+.nx-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border-inline-start: 4px solid var(--color-primary, #27865B);
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #171717);
+    box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.35);
+    font-family: "Manrope", "Inter", system-ui, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nx-toast.is-open {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.nx-toast--danger {
+    border-inline-start-color: var(--color-danger, #c0392b);
+}
+
+.nx-toast--warning {
+    border-inline-start-color: var(--color-accent, #D9A441);
+}
+
+.nx-toast__close {
+    margin-inline-start: auto;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted, #777);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+body.nx-dialog-open {
+    overflow: hidden;
+}
+
+@media (max-width: 480px) {
+    .nx-dialog__actions {
+        flex-direction: column-reverse;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nx-dialog-backdrop,
+    .nx-dialog,
+    .nx-toast {
+        transition: none;
+    }
+}

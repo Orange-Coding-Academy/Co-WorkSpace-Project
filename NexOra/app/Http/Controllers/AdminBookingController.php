@@ -9,6 +9,8 @@ class AdminBookingController extends Controller
 {
     public function index(Request $request)
     {
+        Booking::expireUnpaid();
+
         $query = Booking::with([
             'user',
             'room.workspace',

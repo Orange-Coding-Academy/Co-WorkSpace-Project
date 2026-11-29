@@ -12,7 +12,9 @@ class MemberMembershipController extends Controller
     {
         $member = auth()->user();
       $memberships = Membership::where('user_id', $member->id)
-    ->whereIn('status', ['active', 'cancelled'])
+    ->whereIn('status', ['active', 'expired', 'cancelled'])
+    ->orderByRaw("CASE status WHEN 'active' THEN 0 WHEN 'expired' THEN 1 ELSE 2 END")
+    ->latest()
     ->with('plan.workspace')
     ->get();
 

@@ -14,6 +14,9 @@ class MyBookingController extends Controller
 {
     public function index(Request $request)
     {
+        // Unpaid bookings older than their 1-hour payment window become "expired"
+        Booking::expireUnpaid(Auth::id());
+
         $query = Booking::where('user_id', Auth::id());
 
         // Tabs
@@ -28,7 +31,11 @@ class MyBookingController extends Controller
 
         elseif ($request->tab === 'completed') {
             $query->where('end_date_time', '<=', now())
-                  ->where('status', 'confirmed');
+                  ->whereIn('status', ['confirmed', 'completed']);
+        }
+
+        elseif ($request->tab === 'expired') {
+            $query->where('status', 'expired');
         }
 
         elseif ($request->tab === 'cancelled') {
@@ -64,15 +71,30 @@ class MyBookingController extends Controller
                 ->select('room_id')
         )->get();
 
+        // Counts shown next to each tab
+        $tabCounts = [
+            'all' => Booking::where('user_id', Auth::id())->count(),
+            'upcoming' => Booking::where('user_id', Auth::id())
+                ->where('status', 'confirmed')->where('start_date_time', '>', now())->count(),
+            'pending' => Booking::where('user_id', Auth::id())->where('status', 'pending')->count(),
+            'completed' => Booking::where('user_id', Auth::id())
+                ->whereIn('status', ['confirmed', 'completed'])->where('end_date_time', '<=', now())->count(),
+            'expired' => Booking::where('user_id', Auth::id())->where('status', 'expired')->count(),
+            'cancelled' => Booking::where('user_id', Auth::id())->where('status', 'cancelled')->count(),
+        ];
+
         return view('Member.bookings.index', compact(
             'bookings',
-            'rooms'
+            'rooms',
+            'tabCounts'
         ));
     }
 
 
     public function show($id)
     {
+        Booking::expireUnpaid(Auth::id());
+
         $booking = Booking::where('user_id', Auth::id())
             ->findOrFail($id);
 
@@ -93,15 +115,17 @@ class MyBookingController extends Controller
 
     public function cancel($id)
     {
+        Booking::expireUnpaid(Auth::id());
+
         $booking = Booking::where('user_id', Auth::id())
             ->findOrFail($id);
 
-        // Only pending bookings can be cancelled here.
-        // Paid bookings require a separate refund policy.
-        if (
-            $booking->status !== 'pending' ||
-            Carbon::parse($booking->start_date_time)->isPast()
-        ) {
+        // Pending bookings, and confirmed membership bookings (nothing was paid),
+        // can be cancelled before they start. Paid bookings need a refund policy.
+        $cancellable = $booking->status === 'pending'
+            || ($booking->status === 'confirmed' && $booking->isCoveredByMembership());
+
+        if (!$cancellable || Carbon::parse($booking->start_date_time)->isPast()) {
             return back()->with(
                 'error',
                 'This booking cannot be cancelled.'

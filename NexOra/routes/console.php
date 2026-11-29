@@ -9,3 +9,6 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('reminder:create-daily')->hourly();
+
+// Unpaid bookings expire 1 hour after they are created
+Schedule::command('bookings:expire-unpaid')->everyMinute();

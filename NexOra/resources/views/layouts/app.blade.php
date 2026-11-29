@@ -24,6 +24,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/pages/design-refactor-shared-02.css') }}">
     <link rel="stylesheet" href="{{ asset('css/design-system.css') }}?v=20261125-green3">
+    @include('partials.nx-dialog')
 </head>
 <body>
     <div id="app">
